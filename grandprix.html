@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand Prix-à-Porter: the F1 game of fashion, luxury and hospitality</title>
+<meta name="description" content="Dress your car, start last, and overtake with what you know about the brands behind Formula 1.">
+<meta property="og:title" content="Grand Prix-à-Porter: the F1 game of fashion, luxury and hospitality">
+<meta property="og:description" content="Dress your car, start last, and overtake with what you know about the brands behind Formula 1.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+  :root { --ink: #15161a; --mute: #5a5d66; --line: #d3d5da; --card: #fff; --red: #cf2a20; --good: #14794a; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; color: var(--ink); background: #1b2440; font: 17px/1.45 Archivo, "Helvetica Neue", Arial, sans-serif; padding-bottom: 40px; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #2f6bff; outline-offset: 3px; }
+  h1:focus, h2:focus { outline: none; }
+
+  /* the race */
+  #strip { --h: clamp(158px, 25vw, 236px); position: sticky; top: 0; z-index: 2; height: var(--h); overflow: hidden; background: linear-gradient(#060913, #17213f 46%, #26262b 46%); }
+  @media (max-height: 620px) { #strip { position: relative; } }
+  .lay { position: absolute; left: 0; width: calc(100% + 1100px); background-repeat: repeat-x; will-change: transform; }
+  #stand { top: 0; height: 47%; background-size: calc(var(--h) * 2.115) 100%; }
+  #wall { top: 41%; height: 15%; background-size: calc(var(--h) * 4.5) 100%; }
+  #road { top: 56%; bottom: 0; right: 0; left: 0; position: absolute; background: linear-gradient(#3b3c42, #2a2b30); }
+  #kerb { top: 55%; height: 5%; background: repeating-linear-gradient(100deg, #d8281d 0 45px, #f4f4f2 45px 90px); background-size: 90px 100%; }
+  #dash { top: 77%; height: 2px; background: repeating-linear-gradient(90deg, #ffffff70 0 60px, transparent 60px 180px); }
+  .car { position: absolute; width: calc(var(--h) * 1.16); aspect-ratio: 320 / 92; }
+  .car svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #me { left: calc(50% - var(--h) * .58); bottom: 3%; z-index: 2; }
+  #me.shake { animation: shake .09s linear infinite; }
+  @keyframes shake { 50% { transform: translateY(1px); } }
+  .rival { width: calc(var(--h) * .94); left: 0; bottom: 20%; }
+  .rim { transform-box: fill-box; transform-origin: center; animation: spin .28s linear infinite; }
+  .stop .rim { animation-play-state: paused; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #pos { position: absolute; left: 12px; top: 12px; background: #d8281d; color: #fff; font-weight: 850; font-stretch: 118%; font-size: 30px; line-height: 1; padding: 8px 14px 8px 11px; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); z-index: 3; }
+  #snd { position: absolute; right: 12px; top: 12px; z-index: 5; background: #000b; color: #fff; border: 1px solid #ffffff55; border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: 650; }
+  #lights { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 4; display: flex; gap: 7px; background: #050506; border-radius: 8px; padding: 8px 10px; }
+  #lights i { width: clamp(17px, 4.6vw, 30px); aspect-ratio: 1; border-radius: 50%; background: #2a2b30; }
+  #lights i.on { background: #ff2a1c; box-shadow: 0 0 16px #ff2a1c; }
+  #flag { position: absolute; top: 56%; bottom: 0; width: 60px; left: 0; background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 20px 20px; transform: translateX(-80px); }
+  .spark { position: absolute; width: 14px; height: 2px; border-radius: 2px; background: #ffc04a; z-index: 1; }
+
+  /* the garment label */
+  main { width: min(660px, calc(100% - 24px)); margin: 28px auto 0; background: var(--card); padding: 9px; border-radius: 4px; box-shadow: 0 12px 40px #0006; }
+  .in { border: 2px dashed #b9bcc4; border-radius: 2px; padding: clamp(20px, 5vw, 40px); }
+  h1 { font-size: clamp(38px, 10.5vw, 70px); line-height: .92; font-weight: 850; font-stretch: 112%; letter-spacing: -.035em; }
+  h2 { font-size: clamp(23px, 5vw, 32px); line-height: 1.15; font-weight: 750; letter-spacing: -.02em; text-wrap: balance; }
+  p { color: var(--mute); margin-top: 14px; max-width: 54ch; }
+  p b, p strong { color: var(--ink); }
+  .step b { color: var(--ink); }
+  .step { display: flex; justify-content: space-between; color: var(--mute); font-size: 15px; margin-bottom: 16px; }
+  .cta { background: var(--ink); color: #fff; border: 0; border-radius: 6px; font-weight: 700; padding: 14px 24px; }
+  .alt { background: none; border: 1.5px solid var(--ink); border-radius: 6px; font-weight: 600; padding: 12.5px 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .cloths { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 24px 0; }
+  .cloth { border: 0; background: none; padding: 0; font-size: 15px; text-align: left; }
+  .cloth i { display: block; height: 92px; border-radius: 4px; margin-bottom: 6px; }
+  .cloth[aria-pressed=true] { font-weight: 750; }
+  .cloth[aria-pressed=true] i { outline: 3px solid var(--red); outline-offset: 3px; }
+  @media (max-width: 480px) { .cloths { grid-template-columns: repeat(2, 1fr); } .cloth i { height: 70px; } }
+  .slip { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 18px; }
+  .slip i { display: block; height: 100%; background: var(--red); transform-origin: left; }
+  .hint { font-size: 15px; margin-top: 7px; }
+  .opts { display: grid; gap: 9px; margin-top: 18px; }
+  .opt { text-align: left; background: #fff; border: 1.5px solid var(--line); border-radius: 6px; padding: 13px 16px; }
+  .opt:hover:enabled { border-color: var(--ink); }
+  .opt:disabled { cursor: default; color: var(--mute); }
+  .opt.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .opt.ok { background: var(--good); border-color: var(--good); color: #fff; font-weight: 700; }
+  .opt.no { border-color: var(--red); color: var(--red); }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 18px; }
+  .pairs > div { display: grid; gap: 9px; }
+  .sectors { grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding-top: 14px; }
+  .sectors > div { display: block; font-size: 15px; color: var(--mute); }
+  .sectors strong { display: block; font-size: 28px; line-height: 1.1; color: var(--ink); }
+  .swatch { height: 170px; border-radius: 4px; margin-top: 18px; }
+  #fb { margin-top: 4px; }
+  .place { font-size: clamp(90px, 27vw, 170px); font-weight: 900; font-stretch: 118%; line-height: .85; letter-spacing: -.06em; margin: 20px 0; }
+  footer { font-size: 14px; color: var(--mute); margin-top: 28px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (prefers-reduced-motion: reduce) { .rim, #me.shake { animation: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+  <radialGradient id="tyre"><stop offset=".6" stop-color="#17171a"/><stop offset="1" stop-color="#2d2e33"/></radialGradient>
+</defs></svg>
+<div id="strip" class="stop">
+  <div aria-hidden="true"><div class="lay" id="stand"></div><div id="road"></div><div class="lay" id="wall"></div><div class="lay" id="kerb"></div><div class="lay" id="dash"></div><div id="flag"></div><div id="pos">P22</div><div class="car" id="me"></div><div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div></div>
+  <button id="snd" aria-pressed="true">Sound on</button>
+</div>
+<main><div class="in">
+  <div id="screen"></div>
+  <footer>An unofficial fan game, not affiliated with Formula 1 or any brand named here.</footer>
+</div></main>
+
+<script>
+/* ---------- EDIT YOUR QUESTIONS HERE ----------
+   In "quiz" questions the FIRST answer is the correct one. The page shuffles them. */
+const ROUNDS = [
+  { sector: "Fashion", type: "quiz", q: "Which fashion label bought a team and raced under its own name from 1986?",
+    a: ["Benetton", "Lacoste", "Diesel", "Fila"],
+    why: "Benetton bought the Toleman team. Michael Schumacher later won two drivers' titles with it, in 1994 and 1995." },
+  { sector: "Fashion", type: "quiz", q: "Which house named Lewis Hamilton an ambassador and guest designer in 2024?",
+    a: ["Dior", "Prada", "Burberry", "Balenciaga"],
+    why: "He has released more than one capsule collection with Dior." },
+  { sector: "Fashion", type: "match", win: 2, q: "Match each team to the brand that dresses it in 2026", left: "team", rightName: "brand",
+    pairs: [["Cadillac", "Tommy Hilfiger"], ["Audi", "adidas"], ["Ferrari", "Puma"], ["Red Bull", "Castore"]],
+    why: "Tommy Hilfiger was the first partner Cadillac announced for its new Formula 1 team." },
+  { sector: "Fashion", type: "quiz", cloth: "glen", q: "What is this cloth called?",
+    a: ["Glen check", "Gingham", "Tartan", "Seersucker"],
+    why: "It's also known as Prince of Wales check: small and large checks woven together in a twill." },
+  { sector: "Luxury", type: "quiz", q: "Which race got Louis Vuitton's first Formula 1 Trophy Trunk, in 2021?",
+    a: ["Monaco", "Italy", "Singapore", "Abu Dhabi"],
+    why: "The house made it with the Automobile Club de Monaco, years before LVMH's wider deal with Formula 1." },
+  { sector: "Luxury", type: "match", win: 2, q: "Match each team to its watchmaker in 2026", left: "team", rightName: "watchmaker",
+    pairs: [["Mercedes", "IWC"], ["Red Bull", "TAG Heuer"], ["Aston Martin", "Breitling"], ["McLaren", "Richard Mille"]],
+    why: "Richard Mille partners Ferrari too. Breitling is new at Aston Martin for 2026." },
+  { sector: "Luxury", type: "quiz", q: "Which sparkling wine did drivers spray on the podium from 2021 to 2024?",
+    a: ["Ferrari Trento", "Moët & Chandon", "Veuve Clicquot", "Bollinger"],
+    why: "It's an Italian winemaker, not the car company. Moët & Chandon returned in 2025 as part of the LVMH deal." },
+  { sector: "Hospitality", type: "quiz", q: "Which chef did Formula 1 partner with for F1 Garage in 2025?",
+    a: ["Gordon Ramsay", "Jamie Oliver", "Massimo Bottura", "Nobu Matsuhisa"],
+    why: "F1 Garage is a hospitality suite in the pit lane. Ramsay first took it over at the 2024 Las Vegas Grand Prix." },
+  { sector: "Hospitality", type: "match", win: 2, q: "Match each team to its hotel partner", left: "team", rightName: "hotel brand",
+    pairs: [["McLaren", "Hilton"], ["Mercedes", "Marriott Bonvoy"], ["Audi", "World of Hyatt"]],
+    why: "Hilton has been with McLaren since 2005, longer than any other partner the team has." },
+  { sector: "Hospitality", type: "quiz", q: "Whose guests relax in the Silver Arrows Lounge?",
+    a: ["Mercedes", "Aston Martin", "McLaren", "Williams"],
+    why: "It's the team's own hospitality space. The Ritz-Carlton has hosted there at selected races." },
+  { sector: "All three", type: "order", win: 3, q: "Tap these moments in order, oldest first",
+    items: [["Moët & Chandon toasts Fangio's win", 1950], ["Benetton enters its own team", 1986], ["Hilton joins McLaren", 2005], ["Ferrari's first runway show", 2021], ["LVMH becomes F1's global partner", 2025]],
+    why: "Champagne came first, then fashion, then hotels. Now a luxury group backs the whole sport." },
+  { sector: "All three", type: "final", q: "Which team is set to have Gucci as its title partner from 2027?",
+    a: ["Alpine", "Williams", "Aston Martin", "Haas"],
+    why: "Alpine is led by Flavio Briatore, who also ran Benetton. Fashion comes full circle." }
+];
+const FAST = 9; // seconds to answer for a double overtake
+
+const $ = id => document.getElementById(id);
+
+/* ---------- Cloth, woven thread by thread ---------- */
+const uri = svg => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+function weave(w, h, dark, light, warp, weft, up) {
+  let d = "";
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (up(x, y) ? warp(x) : weft(y)) d += `M${x} ${y}h1v1h-1z`;
+  return { w, h, body: `<rect width="${w}" height="${h}" fill="${light}"/><path d="${d}" fill="${dark}" shape-rendering="crispEdges"/>` };
+}
+const mod = (a, n) => ((a % n) + n) % n;
+const twill = (x, y) => mod(x - y, 4) < 2;
+const four = n => n % 8 < 4;
+const glenSeq = n => n < 32 ? n % 8 < 4 : n % 4 < 2;
+const CLOTHS = {
+  pinstripe: { name: "Pinstripe", scale: 1, w: 18, h: 18, body: '<rect width="18" height="18" fill="#1b2440"/><path d="M9 0v18" stroke="#b9c2dc" stroke-width="1.2"/>' },
+  houndstooth: { name: "Houndstooth", scale: 3, ...weave(8, 8, "#17171b", "#eceae5", four, four, twill) },
+  herringbone: { name: "Herringbone", scale: 2, ...weave(24, 4, "#4a413b", "#8b7c6e", () => true, () => false, (x, y) => x < 12 ? mod(x - y, 4) < 2 : mod(23 - x - y, 4) < 2) },
+  windowpane: { name: "Windowpane", scale: 1, w: 46, h: 46, body: '<rect width="46" height="46" fill="#1d4737"/><path d="M23 0v46M0 23h46" stroke="#e0bd62" stroke-width="1.6"/>' }
+};
+const EXTRA = {
+  glen: { scale: 2, ...weave(64, 64, "#2b2d33", "#e9e7e2", glenSeq, glenSeq, twill) }
+};
+function dress(el, c) {
+  el.style.background = uri(`<svg xmlns="http://www.w3.org/2000/svg" width="${c.w * c.scale}" height="${c.h * c.scale}" viewBox="0 0 ${c.w} ${c.h}">${c.body}</svg>`);
+}
+/* A modern Formula 1 car from the side, nose to the right */
+function carSvg(fill, trim = "#f4f4f2", band = "#e8352a", defs = "") {
+  const wheel = x => `<circle cx="${x}" cy="64" r="22" fill="url(#tyre)"/><circle cx="${x}" cy="64" r="17" fill="none" stroke="${band}" stroke-width="2" stroke-dasharray="39 14.4"/><g class="rim"><circle cx="${x}" cy="64" r="13" fill="#34363d"/><path d="M${x} 52v24M${x - 12} 64h24M${x - 8.5} 55.5l17 17M${x + 8.5} 55.5l-17 17" stroke="#878b96" stroke-width="1.8"/><circle cx="${x}" cy="64" r="3.2" fill="#c9ccd3"/></g>`;
+  const body = "M313 73Q314 69 306 66L246 52L212 46L170 47L160 23Q156 18 147 19Q138 21 130 31Q114 46 84 51L42 55L38 61L78 69L88 78H222L240 71L300 75Z";
+  return `<svg viewBox="0 0 320 92">${defs}
+    <ellipse cx="160" cy="87" rx="152" ry="3.5" fill="#000a"/>
+    <path d="M27 34h6l9 28h-8z" fill="#111216"/>
+    <path d="M232 59l20 5M236 68l16-4M86 58l-26 6M84 70l-24-6" stroke="#0c0c0f" stroke-width="2.6"/>
+    <path fill="${fill}" stroke="#0a0a0c" stroke-width="1" d="${body}"/>
+    <path fill="url(#shade)" d="${body}"/>
+    <path fill="#0a0a0c" opacity=".9" d="M204 53L186 52Q180 54 178 60L200 62Q207 58 204 53Z"/>
+    <path fill="#0a0a0c" opacity=".55" d="M200 63Q160 64 128 72L92 73L88 78H222L228 74Q210 72 200 63Z"/>
+    <path fill="${trim}" d="M176 60Q140 59 96 65L80 64L88 68Q140 66 178 63ZM306 66L262 55.5L270 61L311 70Z"/>
+    <path fill="#0c0c0f" d="M74 77h160l10 4H68z"/>
+    <path fill="#0a0a0c" d="M166 47l5-6h32l14 6z"/>
+    <path fill="#0a0a0c" d="M155 21q5 1 6 5l3 8h-6z"/>
+    <circle cx="184" cy="38" r="7.5" fill="${trim}"/><path fill="#111217" d="M184 34.5h8q1 4-1 6h-7z"/>
+    <path d="M217 47Q202 29 184 29L163 34" fill="none" stroke="#0f1013" stroke-width="3.6" stroke-linecap="round"/><path d="M203 34.5l1 12" stroke="#0f1013" stroke-width="2.6"/>
+    <rect x="144" y="14" width="8" height="3.5" rx="1" fill="#ffd23f"/>
+    <path fill="${fill}" stroke="#0a0a0c" stroke-width=".8" d="M10 24h30q4 0 4 5l2 25H22z"/><path fill="url(#shade)" d="M10 24h30q4 0 4 5l2 25H22z"/><path fill="${trim}" d="M10 24h30q4 0 4 6H12.5z"/>
+    <path fill="#ff3326" d="M30 62h5v6h-5z"/>
+    ${wheel(60)}${wheel(252)}
+    <path fill="${trim}" stroke="#0a0a0c" stroke-width=".7" d="M282 78l30-3 6 1v5h-36zM286 74l24-3 4 2-28 3z"/><path fill="${fill}" stroke="#0a0a0c" stroke-width=".7" d="M299 69h14q4 0 5 4l1 9h-22z"/>
+  </svg>`;
+}
+
+/* ---------- Trackside scenery ---------- */
+(() => {
+  let crowd = "", seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const tones = ["#d8281d", "#f4f4f2", "#ffd23f", "#4568d8", "#e2782b", "#8d93a5", "#1fa89a"];
+  for (let row = 0; row < 7; row++) for (let x = 3; x < 450; x += 7) if (rnd() > .16) crowd += `<circle cx="${(x + rnd() * 3).toFixed(1)}" cy="${43 + row * 8}" r="2.6" fill="${tones[Math.floor(rnd() * 7)]}" opacity="${(.45 + rnd() * .4).toFixed(2)}"/>`;
+  $("stand").style.backgroundImage = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 100" preserveAspectRatio="none"><path d="M0 100V38h450v62z" fill="#10131f"/>${crowd}<path d="M0 26h450v9H0z" fill="#30364a"/><path d="M75 26v74M225 26v74M375 26v74" stroke="#30364a" stroke-width="4"/><path d="M150 26V6M146 6h8" stroke="#58607a" stroke-width="3"/><path d="M134 2h32v8h-32z" fill="#fffbe6"/><path d="M134 10L96 100h108L166 10z" fill="#fff8d0" opacity=".1"/></svg>`);
+  const board = (x, bg, fg, t, w = 250) => `<path d="M${x} 0h300v40h-300z" fill="${bg}"/><text x="${x + 150}" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="22" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${fg}">${t}</text>`;
+  $("wall").style.backgroundImage = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 40" preserveAspectRatio="none">${board(0, "#f4f4f2", "#15161a", "GRAND PRIX-À-PORTER")}${board(300, "#d8281d", "#ffffff", "FASHION", 130)}${board(600, "#15161a", "#ffd23f", "LUXURY", 110)}${board(900, "#1c3f9c", "#ffffff", "HOSPITALITY", 180)}</svg>`);
+})();
+const LAYERS = [["stand", "calc(var(--h) * -2.115)", 9000], ["wall", "calc(var(--h) * -4.5)", 4200], ["kerb", "-90px", 260], ["dash", "-180px", 420]].map(([id, d, ms]) => {
+  const a = $(id).animate([{ transform: "none" }, { transform: `translateX(${d})` }], { duration: ms, iterations: Infinity }); a.pause(); return a; });
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let surge;
+function speed(v, back = 0) { // v = 0 stops the scenery
+  clearTimeout(surge); $("strip").classList.toggle("stop", !v || calm); $("me").classList.toggle("shake", v > 0);
+  if (!calm) LAYERS.forEach(a => { if (v) { a.updatePlaybackRate(v); a.play(); } else a.pause(); });
+  if (back) surge = setTimeout(() => speed(1), back);
+}
+function sparks() {
+  if (calm) return; const m = $("me"), x = m.offsetLeft + m.offsetWidth * .3, y = m.offsetTop + m.offsetHeight * .93;
+  for (let i = 0; i < 16; i++) { const e = document.createElement("i"); e.className = "spark"; e.style.left = x + "px"; e.style.top = y + "px"; $("strip").append(e);
+    e.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${-90 - Math.random() * 190}px, ${-Math.random() * 34}px) rotate(${Math.random() * 20}deg)`, opacity: 0 }], { duration: 350 + Math.random() * 350, delay: i * 45, fill: "both", easing: "ease-out" }).onfinish = () => e.remove(); }
+}
+
+/* ---------- V8 engine sound, made in code (no audio files) ----------
+   One loop holds 16 engine cycles of 8 cylinder firings each.
+   Playing it faster or slower changes the revs. */
+const IDLE = 5000, BASE = 12000;
+function engineLoop(ac) {
+  const cyc = Math.round(ac.sampleRate / (BASE / 120)), n = cyc * 16, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  const cyl = [1, .8, .94, .72, .98, .78, .9, .84];
+  for (let c = 0; c < 16; c++) for (let k = 0; k < 8; k++) {
+    const at = Math.round((c + k / 8) * cyc), amp = cyl[k] * (.92 + Math.random() * .16), len = cyc / 3;
+    for (let i = 0; i < len; i++) { const t = i / cyc * 8; d[(at + i) % n] += amp * Math.exp(-t * 2.3) * (Math.sin(6.283 * t) + .5 * Math.sin(6.283 * 2.02 * t + .6) + .28 * Math.sin(6.283 * 3.1 * t) + (Math.random() - .5) * .3); }
+  }
+  const mean = d.reduce((a, b) => a + b, 0) / n; for (let i = 0; i < n; i++) d[i] -= mean;
+  return buf;
+}
+function hiss(ac) { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function makeEngine(ac, out) {
+  const loop = engineLoop(ac), noise = hiss(ac), src = ac.createBufferSource(), drive = ac.createWaveShaper(), peak = ac.createBiquadFilter(), low = ac.createBiquadFilter(), high = ac.createBiquadFilter(), vol = ac.createGain();
+  src.buffer = loop; src.loop = true; drive.curve = Float32Array.from({ length: 513 }, (_, i) => Math.tanh((i - 256) / 256 * 2.6)); drive.oversample = "2x";
+  peak.type = "peaking"; peak.frequency.value = 1150; peak.Q.value = .8; peak.gain.value = 6; high.type = "highpass"; high.frequency.value = 90; low.type = "lowpass"; low.frequency.value = 2500; vol.gain.value = 0;
+  src.connect(drive).connect(peak).connect(low).connect(high).connect(vol).connect(out); src.playbackRate.value = IDLE / BASE; src.start();
+  let rpm = IDLE;
+  const revs = (to, at, secs) => { src.playbackRate.setValueAtTime(rpm / BASE, at); src.playbackRate.linearRampToValueAtTime(to / BASE, at + secs); low.frequency.setValueAtTime(900 + rpm * .36, at); low.frequency.linearRampToValueAtTime(900 + to * .36, at + secs); rpm = to; };
+  const clear = t => [src.playbackRate, low.frequency, vol.gain].forEach(p => { const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t); });
+  const now_ = () => { const t = ac.currentTime; clear(t); rpm = src.playbackRate.value * BASE; return t; };
+  const level = (v, at, tc = .08) => vol.gain.setTargetAtTime(v, at, tc);
+  const pops = (at, n) => { for (let i = 0; i < n; i++) { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = at + i * .085 + Math.random() * .05; b.buffer = noise; f.type = "bandpass"; f.frequency.value = 380 + Math.random() * 500; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .06); b.connect(f).connect(g).connect(out); b.start(t, Math.random() * .8, .08); } };
+  return {
+    grid(t = now_()) { level(.16, t); for (let i = 0; i < 5; i++) { revs(11500 + i * 500, t + i * .6 + .02, .2); revs(6500 + i * 900, t + i * .6 + .24, .3); } },
+    launch(t = now_()) { level(.42, t, .03); let a = t; for (let g = 0; g < 5; g++) { revs(17800, a, .42 + g * .1); a += .42 + g * .1; revs(13300 + g * 350, a, .045); a += .045; } revs(16200, a, .5); level(.035, a, .7); revs(12500, a + .5, 1.2); },
+    push(t = now_()) { level(.4, t, .03); revs(14200, t, .1); revs(17900, t + .1, .6); revs(14600, t + .7, .04); revs(18000, t + .74, .75); revs(14900, t + 1.49, .04); level(.035, t + 1.6, .5); revs(12500, t + 1.53, 1.2); },
+    lift(t = now_()) { level(.3, t, .03); [11800, 9600, 7600].forEach((x, i) => { revs(x + 3000, t + i * .3, .05); revs(x, t + i * .3 + .05, .25); }); pops(t + .05, 8); level(.03, t + 1, .4); revs(12000, t + .95, 1.2); },
+    off(t = now_()) { revs(IDLE, t, 1.4); level(0, t + .5, .5); },
+    pass(t = ac.currentTime) { const b = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(), f = ac.createBiquadFilter(); b.buffer = loop; b.loop = true; f.type = "lowpass"; f.frequency.value = 5200;
+      const k = 1.22 + Math.random() * .12; b.playbackRate.setValueAtTime(k * 1.12, t); b.playbackRate.setValueAtTime(k * 1.12, t + .55); b.playbackRate.linearRampToValueAtTime(k * .8, t + .95);
+      g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.2, t + .72); g.gain.exponentialRampToValueAtTime(.001, t + 1.6); p.pan.setValueAtTime(.9, t); p.pan.linearRampToValueAtTime(-.9, t + 1.5);
+      b.connect(f).connect(g).connect(p).connect(out); b.start(t); b.stop(t + 1.65); },
+    beep(t = ac.currentTime) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 620; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(out); o.start(t); o.stop(t + .25); },
+    cheer(t = ac.currentTime) { const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); b.buffer = noise; b.loop = true; f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = .6; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.16, t + .7); g.gain.exponentialRampToValueAtTime(.001, t + 3.6); b.connect(f).connect(g).connect(out); b.start(t); b.stop(t + 3.7); }
+  };
+}
+let audio, engine, master, soundOn = true;
+function startAudio() { // browsers allow sound only after a tap
+  try {
+    if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); const squash = audio.createDynamicsCompressor(); master = audio.createGain(); master.gain.value = soundOn ? .8 : 0; squash.connect(master).connect(audio.destination); engine = makeEngine(audio, squash); }
+    if (audio.state === "suspended") audio.resume();
+  } catch { engine = null; }
+}
+const sound = name => { if (engine) engine[name](); };
+$("snd").onclick = () => { soundOn = !soundOn; $("snd").textContent = soundOn ? "Sound on" : "Sound off"; $("snd").setAttribute("aria-pressed", soundOn); if (master) master.gain.setTargetAtTime(soundOn ? .8 : 0, audio.currentTime, .03); };
+document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
+
+/* ---------- Game ---------- */
+const screen_ = $("screen"), wait = ms => new Promise(done => setTimeout(done, ms));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const shuffle = l => { const x = [...l]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const RIVALS = [["#12998c", "#dfe5e4", "#f4f4f2"], ["#2546c4", "#ffd23f", "#e8352a"], ["#eceef2", "#d8281d", "#ffd23f"], ["#e8741f", "#15161a", "#e8352a"], ["#2b2d34", "#c9ccd3", "#ffd23f"], ["#6b32a3", "#f3c6de", "#f4f4f2"]];
+let cloth = "houndstooth", pos = 22, round = 0, right = 0, tally = {};
+
+function wear(key) {
+  cloth = key; const c = CLOTHS[key];
+  dress(document.body, c);
+  const s = c.scale * 1.05;
+  $("me").innerHTML = carSvg("url(#cloth)", "#d8281d", "#e8352a", `<defs><pattern id="cloth" width="${c.w}" height="${c.h}" patternUnits="userSpaceOnUse" patternTransform="scale(${s})">${c.body}</pattern></defs>`);
+}
+function move(gain) {
+  const before = pos; pos = Math.min(22, Math.max(1, pos - gain));
+  const n = Math.abs(before - pos), ahead = pos < before, w = $("strip").clientWidth, cw = $("me").offsetWidth;
+  $("pos").textContent = "P" + pos;
+  if (gain > 0) { speed(2, 1900); sparks(); sound("push"); } else if (gain < 0) { speed(.45, 1500); sound("lift"); }
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const r = el("div", "car rival"); r.innerHTML = carSvg(...RIVALS[Math.floor(Math.random() * RIVALS.length)]);
+    $("strip").append(r);
+    const a = `translateX(${w + 20}px)`, b = `translateX(-${cw}px)`;
+    if (engine) engine.pass(audio.currentTime + i * .42);
+    r.animate([{ transform: ahead ? a : b }, { transform: ahead ? b : a }], { duration: 1300, delay: i * 420, easing: "linear", fill: "both" }).onfinish = () => r.remove();
+  }
+}
+function moved(gain) {
+  const before = pos; move(gain); const n = Math.abs(before - pos);
+  if (!n) return pos === 1 ? "You hold P1." : "You hold position.";
+  return pos < before ? `You overtake ${n} ${n > 1 ? "cars" : "car"}.` : `You lose ${n} ${n > 1 ? "places" : "place"}.`;
+}
+function paint(...nodes) { screen_.replaceChildren(...nodes); const h = screen_.querySelector("h1,h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } scrollTo({ top: 0 }); }
+
+function intro() {
+  pos = 22; round = 0; right = 0; tally = {}; $("pos").textContent = "P22"; speed(0);
+  const nodes = [el("h1", "", "Grand Prix\u2011à\u2011Porter")];
+  const q = new URLSearchParams(location.search), fp = parseInt(q.get("p"), 10), fc = q.get("cloth");
+  if (fp >= 1 && fp <= 22 && Object.hasOwn(CLOTHS, fc || "")) { const p = el("p"); p.append(el("b", "", `Your friend finished P${fp} in ${CLOTHS[fc].name.toLowerCase()}. Can you beat that?`)); nodes.push(p); }
+  nodes.push(el("p", "", "You start last. Overtake the grid with what you know about the fashion, luxury and hospitality brands in Formula 1. First, choose the cloth for your car, and turn your sound up."));
+  const g = el("div", "cloths");
+  for (const [k, c] of Object.entries(CLOTHS)) {
+    const b = el("button", "cloth"), i = el("i"); dress(i, c); b.append(i, c.name);
+    b.setAttribute("aria-pressed", k === cloth);
+    b.onclick = () => { wear(k); [...g.children].forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    g.append(b);
+  }
+  const go = el("button", "cta", "Start the race"); go.onclick = async () => {
+    go.disabled = true; go.textContent = "Watch the lights"; startAudio(); sound("grid"); scrollTo({ top: 0 });
+    const lamps = [...$("lights").children]; $("lights").hidden = false;
+    for (const l of lamps) { l.classList.add("on"); sound("beep"); await wait(600); }
+    await wait(250 + Math.random() * 700); lamps.forEach(l => l.classList.remove("on"));
+    sound("launch"); speed(1.8, 2600); sparks(); play(); await wait(700); $("lights").hidden = true;
+  };
+  nodes.push(g, go); paint(...nodes);
+}
+
+function play() {
+  const r = ROUNDS[round], top = el("div", "step");
+  top.append(el("span", "", `Lap ${round + 1} of ${ROUNDS.length}`), el("b", "", r.sector));
+  const fb = el("div"); fb.id = "fb"; fb.setAttribute("aria-live", "polite");
+  const done = (good, gain, lead) => {
+    if (good) { right++; tally[r.sector] = (tally[r.sector] || 0) + 1; }
+    const p = el("p"); p.append(el("b", "", `${lead} ${moved(gain)} `), r.why);
+    const n = el("button", "cta", round + 1 < ROUNDS.length ? "Next lap" : "Cross the line");
+    n.onclick = () => { round++; round < ROUNDS.length ? play() : finish(); };
+    const row = el("div", "row"); row.append(n); fb.replaceChildren(p, row); n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  };
+  ({ quiz, match, order, final })[r.type](r, top, fb, done);
+}
+function choices(r, pick) {
+  const box = el("div", "opts");
+  shuffle(r.a).forEach(t => { const b = el("button", "opt", t); b.onclick = () => {
+    const ok = t === r.a[0]; [...box.children].forEach(x => { x.disabled = true; if (x.textContent === r.a[0]) x.classList.add("ok"); }); if (!ok) b.classList.add("no"); pick(ok); }; box.append(b); });
+  return box;
+}
+function quiz(r, top, fb, done) {
+  const slip = el("div", "slip"), bar = el("i"); slip.append(bar);
+  const start = performance.now(), run = bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: FAST * 1000, fill: "forwards" });
+  const box = choices(r, ok => { run.pause(); const fast = performance.now() - start < FAST * 1000; done(ok, ok ? (fast ? 2 : 1) : -1, ok ? (fast ? "Correct, and quick." : "Correct.") : "Not this time."); });
+  const nodes = [top, el("h2", "", r.q)];
+  if (r.cloth) { const s = el("div", "swatch"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Small and large grey checks woven together"); dress(s, EXTRA[r.cloth]); nodes.push(s); }
+  paint(...nodes, slip, el("p", "hint", "Answer before the bar runs out for a double overtake"), box, fb);
+}
+function match(r, top, fb, done) {
+  const grid = el("div", "pairs"), L = el("div"), R = el("div"); grid.append(L, R);
+  let sel = null, left = r.pairs.length, miss = 0;
+  shuffle(r.pairs).forEach(([t]) => { const b = el("button", "opt", t); b.onclick = () => { sel?.classList.remove("sel"); sel = b; b.classList.add("sel"); [...R.children].forEach(x => x.classList.remove("no")); }; L.append(b); });
+  shuffle(r.pairs).forEach(([, t]) => { const b = el("button", "opt", t); b.onclick = () => {
+    if (!sel) return;
+    if (r.pairs.some(p => p[0] === sel.textContent && p[1] === t)) { [sel, b].forEach(x => { x.classList.remove("sel", "no"); x.classList.add("ok"); x.disabled = true; });
+      sel = null; if (!--left) done(!miss, Math.max(0, r.win - miss), miss ? `All matched, with ${miss} ${miss > 1 ? "misses" : "miss"}.` : "Perfect fit."); }
+    else { miss++; b.classList.add("no"); }
+  }; R.append(b); });
+  paint(top, el("h2", "", r.q), el("p", "hint", `Tap a ${r.left}, then its ${r.rightName}. Each miss costs you an overtake.`), grid, fb);
+}
+function order(r, top, fb, done) {
+  const box = el("div", "opts"), sorted = [...r.items].sort((a, b) => a[1] - b[1]); let i = 0, miss = 0;
+  shuffle(r.items).forEach(([t, y]) => { const b = el("button", "opt", t); b.onclick = () => {
+    if (t === sorted[i][0]) { [...box.children].forEach(x => x.classList.remove("no")); b.classList.add("ok"); b.disabled = true; b.textContent = `${y}: ${t}`; box.insertBefore(b, box.children[i]); i++;
+      if (i === sorted.length) done(!miss, Math.max(0, r.win - miss), miss ? `Sorted, with ${miss} ${miss > 1 ? "misses" : "miss"}.` : "Perfect order."); }
+    else { miss++; b.classList.add("no"); }
+  }; box.append(b); });
+  paint(top, el("h2", "", r.q), el("p", "hint", "Each miss costs you an overtake."), box, fb);
+}
+function final(r, top, fb, done) {
+  const ask = push => paint(top, el("h2", "", r.q), choices(r, ok => done(ok, push ? (ok ? 4 : -4) : (ok ? 1 : 0), ok ? "Correct." : "Not this time.")), fb);
+  if (pos === 1) {
+    const go = el("button", "cta", "Defend the lead"), w = el("div", "row"); go.onclick = () => ask(true); w.append(go);
+    return paint(top, el("h2", "", "You're leading with one question left"), el("p", "", "It's about a luxury house joining the grid. Get it right and you win. Get it wrong and you drop 4 places."), w);
+  }
+  const row = el("div", "row"), a = el("button", "cta", "Push for 4 places"), b = el("button", "alt", "Play it safe for 1");
+  a.onclick = () => ask(true); b.onclick = () => ask(false); row.append(a, b);
+  paint(top, el("h2", "", `You're P${pos} with one question left`), el("p", "", "It's about a luxury house joining the grid. Push and you gain 4 places if you're right, but lose 4 if you're wrong. Play it safe and you gain 1, with nothing to lose."), row);
+}
+function finish() {
+  speed(1); sound("off"); if (pos <= 10) sound("cheer"); setTimeout(() => speed(0), 1300);
+  if (!calm) $("flag").animate([{ transform: `translateX(${$("strip").clientWidth}px)` }, { transform: "translateX(-80px)" }], { duration: 700 });
+  const name = CLOTHS[cloth].name.toLowerCase();
+  const line = pos === 1 ? "Race winner, and best dressed" : pos <= 3 ? "On the podium, impeccably dressed" : pos <= 10 ? "In the points, and looking sharp" : "Great suit. Back to the simulator.";
+  const share = el("button", "cta", "Challenge a friend"), again = el("button", "alt", "Race again"), row = el("div", "row");
+  share.onclick = async () => {
+    const text = `I finished P${pos} in ${name} on Grand Prix-à-Porter, the F1 game of fashion, luxury and hospitality. Can you beat me?`;
+    const url = location.protocol.startsWith("http") ? `${location.origin}${location.pathname}?p=${pos}&cloth=${cloth}` : "";
+    try { if (navigator.share && url) await navigator.share({ title: document.title, text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`.trim()); share.textContent = "Copied, now paste it in a chat"; } }
+    catch (e) { if (e.name !== "AbortError") share.textContent = "Sharing didn't work here"; }
+  };
+  again.onclick = intro; row.append(share, again);
+  const sectors = el("div", "pairs sectors");
+  for (const n of ["Fashion", "Luxury", "Hospitality"]) { const d = el("div"); d.append(el("strong", "", `${tally[n] || 0}/${ROUNDS.filter(x => x.sector === n).length}`), n); sectors.append(d); }
+  paint(el("h2", "", line), el("div", "place", "P" + pos), el("p", "", `You got ${right} of ${ROUNDS.length} laps right and raced in ${name}.`), sectors, row);
+}
+wear(cloth); intro();
+</script>
+</body>
+</html>
