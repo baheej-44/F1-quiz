@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lights Out: the 2025 F1 season quiz</title>
+<meta name="description" content="Ten questions on the 2025 Formula 1 season. Wrong answers cost you five seconds.">
+<meta property="og:title" content="Lights Out: the 2025 F1 season quiz">
+<meta property="og:description" content="Ten questions against the clock. Wrong answers cost you five seconds. Can you beat my time?">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --road: #303237; --panel: #141519; --deep: #1f2126; --line: #44474f;
+    --cream: #f7f7f5; --soft: #bfc2c9; --purple: #c084ff;
+    --red: #d42a20; --right: #3ddc84; --ink: #0c1a12;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; background: var(--road); color: var(--cream);
+    font: 17px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    display: grid; place-items: center; padding: 32px 30px; overflow-x: hidden;
+  }
+  main { width: 100%; max-width: 640px; position: relative; background: var(--panel); border-radius: 18px; padding: clamp(22px, 5vw, 44px); }
+  /* The track: asphalt, kerbs, grid slots and passing cars */
+  #track { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  #track::before, #track::after { content: ""; position: absolute; top: 0; bottom: 0; width: 16px;
+    background: repeating-linear-gradient(#d42a20 0 44px, #f7f7f5 44px 88px); }
+  #track::before { left: 0; } #track::after { right: 0; }
+  .slots { position: absolute; top: 0; bottom: 0; width: 84px; }
+  .slots.l { left: max(34px, calc(25vw - 212px)); }
+  .slots.r { right: max(34px, calc(25vw - 212px)); top: 130px; }
+  .slots i { display: block; height: 52px; margin: 40px 0 208px; border: 5px solid #ffffff80; border-bottom: 0; }
+  .car { position: absolute; top: 0; width: 62px; animation: pass linear infinite; }
+  .car.l { left: max(45px, calc(25vw - 201px)); }
+  .car.r { right: max(45px, calc(25vw - 201px)); }
+  @keyframes pass { 0% { transform: translateY(110vh); } 45%, 100% { transform: translateY(-180px); } }
+  @media (prefers-reduced-motion: reduce) { .car { animation: none; top: 8vh; } .car.r { top: 60vh; } .car.extra { display: none; } }
+  #challenge { color: var(--cream); font-weight: 700; margin: 20px 0 0 !important; }
+  [hidden] { display: none !important; }
+  h1 { font-size: clamp(48px, 13vw, 92px); line-height: .92; letter-spacing: -.045em; font-weight: 800; }
+  h2 { font-size: clamp(24px, 5.5vw, 34px); line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; }
+  h1:focus, h2:focus { outline: none; }
+  p { color: var(--soft); max-width: 50ch; }
+  .lights { display: flex; gap: 10px; background: #000; padding: 14px; border-radius: 12px; width: fit-content; margin-bottom: 32px; }
+  .lights i { width: 34px; height: 34px; border-radius: 50%; background: #33363d; }
+  .lights i.on { background: var(--red); box-shadow: 0 0 18px #e5392f99; }
+  #start p { margin: 20px 0 28px; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 0; }
+  button:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+  .main { background: var(--red); color: #fff; font-weight: 700; padding: 14px 26px; }
+  .main:disabled { opacity: .55; cursor: default; }
+  .plain { background: transparent; color: var(--cream); border: 1px solid var(--line); padding: 13px 22px; }
+  .bar { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 28px; }
+  .bar strong { color: var(--purple); }
+  #options { display: grid; gap: 10px; margin: 24px 0; }
+  .option { text-align: left; background: var(--deep); color: var(--cream); border: 1px solid var(--line); padding: 15px 18px; }
+  .option:hover:enabled { border-color: var(--purple); }
+  .option:disabled { cursor: default; color: var(--soft); }
+  .option.right { background: var(--right); color: var(--ink); border-color: var(--right); font-weight: 700; }
+  .option.wrong { border-color: var(--red); color: var(--cream); }
+  #feedback { min-height: 130px; }
+  #feedback p { margin-bottom: 16px; }
+  #feedback b { color: var(--cream); }
+  .time { font-size: clamp(56px, 16vw, 110px); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--purple); font-variant-numeric: tabular-nums; margin: 14px 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  footer { margin-top: 40px; font-size: 14px; color: var(--soft); }
+</style>
+</head>
+<body>
+<div id="track" aria-hidden="true"><div class="slots l"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="slots r"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><svg class="car l" style="animation-duration:5s;animation-delay:0s" viewBox="0 0 62 150"><g fill="#0b0b0d"><rect x="1" y="24" width="13" height="28" rx="4"/><rect x="48" y="24" width="13" height="28" rx="4"/><rect x="0" y="104" width="16" height="32" rx="4"/><rect x="46" y="104" width="16" height="32" rx="4"/><path d="M12 36h38v4H12zM14 118h34v5H14z"/></g><path fill="#1fa89a" d="M5 8q26-12 52 0v8H36l4 48 9 10v32l-9 14v18H22v-18l-9-14V74l9-10 4-48H5z"/><path fill="#f7f7f5" d="M8 138h46v10H8zM29 14h4l2 44h-8z"/><ellipse cx="31" cy="76" rx="8" ry="13" fill="#0b0b0d"/><circle cx="31" cy="78" r="6" fill="#ffd23f"/></svg><svg class="car r" style="animation-duration:6.2s;animation-delay:-2.6s" viewBox="0 0 62 150"><g fill="#0b0b0d"><rect x="1" y="24" width="13" height="28" rx="4"/><rect x="48" y="24" width="13" height="28" rx="4"/><rect x="0" y="104" width="16" height="32" rx="4"/><rect x="46" y="104" width="16" height="32" rx="4"/><path d="M12 36h38v4H12zM14 118h34v5H14z"/></g><path fill="#3657d6" d="M5 8q26-12 52 0v8H36l4 48 9 10v32l-9 14v18H22v-18l-9-14V74l9-10 4-48H5z"/><path fill="#ffd23f" d="M8 138h46v10H8zM29 14h4l2 44h-8z"/><ellipse cx="31" cy="76" rx="8" ry="13" fill="#0b0b0d"/><circle cx="31" cy="78" r="6" fill="#f7f7f5"/></svg><svg class="car l extra" style="animation-duration:7.4s;animation-delay:-4.4s" viewBox="0 0 62 150"><g fill="#0b0b0d"><rect x="1" y="24" width="13" height="28" rx="4"/><rect x="48" y="24" width="13" height="28" rx="4"/><rect x="0" y="104" width="16" height="32" rx="4"/><rect x="46" y="104" width="16" height="32" rx="4"/><path d="M12 36h38v4H12zM14 118h34v5H14z"/></g><path fill="#e9e9ec" d="M5 8q26-12 52 0v8H36l4 48 9 10v32l-9 14v18H22v-18l-9-14V74l9-10 4-48H5z"/><path fill="#d42a20" d="M8 138h46v10H8zM29 14h4l2 44h-8z"/><ellipse cx="31" cy="76" rx="8" ry="13" fill="#0b0b0d"/><circle cx="31" cy="78" r="6" fill="#3657d6"/></svg></div>
+<main>
+  <section id="start">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Lights Out</h1>
+    <p id="challenge" hidden></p>
+    <p>Ten questions on the 2025 Formula 1 season, against the clock. Each wrong answer adds a 5-second penalty. The clock stops while you read the answer.</p>
+    <button class="main" id="go">Start the race</button>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="bar"><span id="count"></span><strong id="clock">0.0s</strong></div>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="options"></div>
+    <div id="feedback" aria-live="polite"></div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="verdict" tabindex="-1"></h2>
+    <div class="time" id="total"></div>
+    <p id="summary"></p>
+    <div class="actions">
+      <button class="main" id="share">Challenge a friend</button>
+      <button class="plain" id="again">Race again</button>
+    </div>
+  </section>
+
+  <footer>An unofficial fan quiz, not affiliated with Formula 1.</footer>
+</main>
+
+<script>
+/* EDIT YOUR QUESTIONS HERE.
+   The FIRST answer in each list is the correct one. The page shuffles them. */
+const QUESTIONS = [
+  { q: "Who won the season-opening race in Australia?",
+    a: ["Lando Norris", "Max Verstappen", "Oscar Piastri", "George Russell"],
+    why: "Norris won in Melbourne and took the early championship lead." },
+  { q: "Where did Lewis Hamilton win a Sprint in his first season with Ferrari?",
+    a: ["China", "Miami", "Belgium", "Brazil"],
+    why: "He won the Shanghai Sprint from pole. It was the high point of a season with no Grand Prix podium." },
+  { q: "Which brand became Formula 1's official timekeeper in 2025?",
+    a: ["TAG Heuer", "Rolex", "IWC Schaffhausen", "Richard Mille"],
+    why: "TAG Heuer replaced Rolex as part of LVMH's 10-year partnership with Formula 1." },
+  { q: "At which race did Mercedes rookie Kimi Antonelli score his first podium?",
+    a: ["Canada", "Japan", "Brazil", "Las Vegas"],
+    why: "He finished third in Canada, where teammate George Russell won." },
+  { q: "Where did Nico Hülkenberg finally score his first F1 podium?",
+    a: ["Silverstone", "Monaco", "Monza", "Spa-Francorchamps"],
+    why: "He finished third in the wet British Grand Prix, at the 239th attempt." },
+  { q: "Which rookie finished on the podium at the Dutch Grand Prix?",
+    a: ["Isack Hadjar", "Oliver Bearman", "Gabriel Bortoleto", "Liam Lawson"],
+    why: "Hadjar finished third for Racing Bulls at Zandvoort." },
+  { q: "At which race were both McLarens disqualified?",
+    a: ["Las Vegas", "Qatar", "Singapore", "Azerbaijan"],
+    why: "Both cars failed the check for wear on the plank under the floor." },
+  { q: "Who won the final race, in Abu Dhabi?",
+    a: ["Max Verstappen", "Oscar Piastri", "Lando Norris", "Charles Leclerc"],
+    why: "It was Verstappen's eighth win of the season." },
+  { q: "Who won the 2025 Drivers' Championship?",
+    a: ["Lando Norris", "Max Verstappen", "Oscar Piastri", "George Russell"],
+    why: "Third place in Abu Dhabi gave Norris his first title, and McLaren's first drivers' title since 2008." },
+  { q: "How many points separated the champion from second place?",
+    a: ["2", "8", "13", "21"],
+    why: "Norris finished on 423 points, with Verstappen on 421." }
+];
+const PENALTY = 5; // seconds added for each wrong answer
+
+const $ = id => document.getElementById(id);
+const lamps = [...document.querySelectorAll(".lights i")];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = list => {
+  const x = [...list];
+  for (let i = x.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+};
+let order, index, score, elapsed, startedAt, ticker;
+
+const now = () => elapsed + (startedAt ? (performance.now() - startedAt) / 1000 : 0);
+const showTime = () => { $("clock").textContent = now().toFixed(1) + "s"; };
+function show(id) { ["start", "quiz", "result"].forEach(s => { $(s).hidden = s !== id; }); }
+
+async function begin() {
+  $("go").disabled = true;
+  for (const lamp of lamps) { lamp.classList.add("on"); await wait(450); }
+  await wait(400 + Math.random() * 900);
+  lamps.forEach(l => l.classList.remove("on"));
+  $("go").disabled = false;
+  order = QUESTIONS; index = 0; score = 0; elapsed = 0; startedAt = null;
+  show("quiz");
+  ask();
+}
+
+function ask() {
+  const item = order[index];
+  $("count").textContent = `Question ${index + 1} of ${order.length}`;
+  $("question").textContent = item.q;
+  $("feedback").replaceChildren();
+  $("options").replaceChildren(...shuffle(item.a).map(text => {
+    const b = document.createElement("button");
+    b.className = "option"; b.textContent = text;
+    b.onclick = () => answer(b, item);
+    return b;
+  }));
+  $("question").focus();
+  startedAt = performance.now();
+  ticker = setInterval(showTime, 100);
+}
+
+function answer(button, item) {
+  elapsed = now(); startedAt = null; clearInterval(ticker);
+  const right = button.textContent === item.a[0];
+  if (right) score++; else { elapsed += PENALTY; button.classList.add("wrong"); }
+  [...$("options").children].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === item.a[0]) b.classList.add("right");
+  });
+  showTime();
+  const p = document.createElement("p"), b = document.createElement("b");
+  b.textContent = right ? "Correct. " : `Wrong, +${PENALTY} seconds. `;
+  p.append(b, item.why);
+  const next = document.createElement("button");
+  next.className = "main";
+  next.textContent = index + 1 < order.length ? "Next question" : "See my result";
+  next.onclick = () => { index++; index < order.length ? ask() : finish(); };
+  $("feedback").replaceChildren(p, next);
+  next.focus();
+}
+
+function finish() {
+  show("result");
+  const share = score / order.length;
+  $("verdict").textContent = share === 1 ? "Pole position. A perfect score."
+    : share >= .7 ? "You're on the podium." : share >= .4 ? "You finished in the points." : "Back to the garage.";
+  $("total").textContent = elapsed.toFixed(1) + "s";
+  const wrong = order.length - score;
+  $("summary").textContent = `${score} of ${order.length} correct` + (wrong ? `, including ${wrong * PENALTY} seconds of penalties.` : ", with no penalties.");
+  $("share").textContent = "Challenge a friend";
+  $("verdict").focus();
+}
+
+$("go").onclick = begin;
+$("again").onclick = () => { show("start"); $("go").focus(); };
+
+// "Challenge a friend" adds your score to the link, so they see the time to beat.
+$("share").onclick = async () => {
+  const time = elapsed.toFixed(1);
+  const text = `I got ${score}/${order.length} in ${time}s on this 2025 F1 season quiz. Can you beat me?`;
+  const url = location.protocol.startsWith("http") ? `${location.origin}${location.pathname}?score=${score}&time=${time}` : "";
+  try {
+    if (navigator.share && url) await navigator.share({ title: document.title, text, url });
+    else { await navigator.clipboard.writeText(`${text} ${url}`.trim()); $("share").textContent = "Copied, now paste it in a chat"; }
+  } catch (e) { if (e.name !== "AbortError") $("share").textContent = "Sharing didn't work here"; }
+};
+const params = new URLSearchParams(location.search);
+const rivalScore = parseInt(params.get("score"), 10), rivalTime = parseFloat(params.get("time"));
+if (rivalScore >= 0 && rivalScore <= QUESTIONS.length && rivalTime > 0 && rivalTime < 10000) {
+  $("challenge").textContent = `Your friend got ${rivalScore}/${QUESTIONS.length} in ${rivalTime.toFixed(1)}s. Can you beat that?`;
+  $("challenge").hidden = false;
+}
+</script>
+</body>
+</html>
